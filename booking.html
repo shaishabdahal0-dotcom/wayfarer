@@ -72,16 +72,80 @@
     </section>
   </main>
 
-  <footer><div class="container">Wayfarer Travel</div></footer>
+  <footer><div class="container">Wayfarer Travel Demo · Multi-page vanilla JS</div></footer>
 
   <script type="module">
     const CURRENCIES = { USD:{symbol:"$",rate:1}, NPR:{symbol:"NPR ",rate:134}, EUR:{symbol:"€",rate:0.92}, GBP:{symbol:"£",rate:0.79} };
-    const DESTINATIONS = [
-      { id:"kyoto", name:"Kyoto", country:"Japan", pricePerDay:160 },
-      { id:"kathmandu", name:"Kathmandu", country:"Nepal", pricePerDay:65 },
-      { id:"paris", name:"Paris", country:"France", pricePerDay:215 },
-      { id:"nyc", name:"New York City", country:"USA", pricePerDay:260 }
+    const RAW_PLACES = [
+      // Asia (16)
+      ["kyoto","Kyoto","Japan","Asia",160,4.9,"Culture","Kyoto","Mar–May, Oct–Nov","Top cultural hub"],
+      ["tokyo","Tokyo","Japan","Asia",175,4.9,"City","Tokyo","Mar–May, Oct–Nov","Most visited megacity"],
+      ["osaka","Osaka","Japan","Asia",140,4.7,"Food & Coast","Osaka","Apr–May, Oct–Nov","Street food capital"],
+      ["kathmandu","Kathmandu","Nepal","Asia",65,4.7,"Culture","Kathmandu","Oct–Dec, Mar–May","Himalayan gateway"],
+      ["pokhara","Pokhara","Nepal","Asia",70,4.8,"Adventure","Pokhara","Oct–Dec, Mar–May","Lakes & Annapurna views"],
+      ["bangkok","Bangkok","Thailand","Asia",85,4.7,"City","Bangkok","Nov–Feb","World-leading arrivals"],
+      ["phuket","Phuket","Thailand","Asia",110,4.6,"Relaxation","Phuket","Nov–Apr","Island resort hub"],
+      ["bali","Bali","Indonesia","Asia",95,4.8,"Relaxation","Bali","Apr–Oct","Beaches & temples"],
+      ["singapore","Singapore","Singapore","Asia",190,4.8,"City","Singapore","Feb–Apr","Futuristic garden city"],
+      ["seoul","Seoul","South Korea","Asia",145,4.8,"City","Seoul","Apr–Jun, Sep–Nov","Palaces & nightlife"],
+      ["dubai","Dubai","UAE","Asia",220,4.7,"Luxury","Dubai","Nov–Mar","Skylines & desert"],
+      ["agra","Agra","India","Asia",60,4.8,"Culture","Taj_Mahal","Oct–Mar","Home of the Taj Mahal"],
+      ["jaipur","Jaipur","India","Asia",65,4.7,"Culture","Jaipur","Oct–Mar","Pink City forts"],
+      ["goa","Goa","India","Asia",75,4.6,"Relaxation","Goa","Nov–Feb","Coastal heritage"],
+      ["hanoi","Hanoi","Vietnam","Asia",60,4.7,"Food & Coast","Hanoi","Oct–Apr","Old Quarter & cuisine"],
+      ["halong","Ha Long Bay","Vietnam","Asia",95,4.8,"Adventure","Hạ_Long_Bay","Oct–Dec, Mar–May","Limestone karsts"],
+      // Europe (18)
+      ["paris","Paris","France","Europe",215,4.8,"Culture","Paris","Apr–Jun, Sep–Oct","Most visited city in Europe"],
+      ["nice","Nice","France","Europe",195,4.7,"Relaxation","Nice","May–Sep","French Riviera"],
+      ["rome","Rome","Italy","Europe",185,4.9,"Culture","Rome","Apr–Jun, Sep–Oct","Eternal City"],
+      ["venice","Venice","Italy","Europe",210,4.7,"Culture","Venice","Apr–May, Sep–Oct","Canals & lagoons"],
+      ["florence","Florence","Italy","Europe",180,4.9,"Culture","Florence","Apr–Jun, Sep–Oct","Renaissance art"],
+      ["amalfi","Amalfi Coast","Italy","Europe",230,4.8,"Relaxation","Amalfi_Coast","May–Sep","Cliffside villages"],
+      ["barcelona","Barcelona","Spain","Europe",170,4.8,"City","Barcelona","May–Jun, Sep–Oct","Gaudí & beaches"],
+      ["madrid","Madrid","Spain","Europe",155,4.7,"Culture","Madrid","Apr–Jun, Sep–Nov","Museums & plazas"],
+      ["lisbon","Lisbon","Portugal","Europe",135,4.8,"Food & Coast","Lisbon","Apr–Jun, Sep–Oct","Trams & tiles"],
+      ["porto","Porto","Portugal","Europe",125,4.8,"Food & Coast","Porto","May–Sep","Riverside cellars"],
+      ["london","London","United Kingdom","Europe",225,4.8,"City","London","May–Sep","Global cultural icon"],
+      ["edinburgh","Edinburgh","United Kingdom","Europe",175,4.8,"Culture","Edinburgh","May–Sep","Castles & festivals"],
+      ["amsterdam","Amsterdam","Netherlands","Europe",195,4.7,"City","Amsterdam","Apr–May, Sep–Oct","Canals & tulips"],
+      ["prague","Prague","Czechia","Europe",115,4.8,"Culture","Prague","Apr–Jun, Sep–Oct","Gothic spires"],
+      ["vienna","Vienna","Austria","Europe",165,4.8,"Culture","Vienna","Apr–Jun, Sep–Oct","Imperial music city"],
+      ["santorini","Santorini","Greece","Europe",240,4.8,"Relaxation","Santorini","May–Oct","Caldera sunsets"],
+      ["athens","Athens","Greece","Europe",120,4.7,"Culture","Athens","Apr–Jun, Sep–Oct","Acropolis & history"],
+      ["istanbul","Istanbul","Turkey","Europe",110,4.8,"Culture","Istanbul","Apr–May, Sep–Nov","East meets West"],
+      // Americas (14)
+      ["nyc","New York City","USA","Americas",260,4.8,"City","New_York_City","Apr–Jun, Sep–Nov","Global icon"],
+      ["sanfrancisco","San Francisco","USA","Americas",230,4.6,"City","San_Francisco","Sep–Nov","Bay & bridges"],
+      ["lasvegas","Las Vegas","USA","Americas",190,4.6,"Luxury","Las_Vegas","Mar–May, Oct–Nov","Entertainment hub"],
+      ["miami","Miami","USA","Americas",210,4.6,"Relaxation","Miami","Nov–Apr","Art Deco & beaches"],
+      ["honolulu","Honolulu","USA","Americas",245,4.8,"Relaxation","Honolulu","Apr–May, Sep–Nov","Pacific islands"],
+      ["grandcanyon","Grand Canyon","USA","Americas",165,4.9,"Adventure","Grand_Canyon","Mar–May, Sep–Nov","Natural wonder"],
+      ["banff","Banff","Canada","Americas",195,4.9,"Adventure","Banff_National_Park","Jun–Sep, Dec–Mar","Alpine lakes"],
+      ["vancouver","Vancouver","Canada","Americas",185,4.7,"City","Vancouver","Jun–Sep","Ocean & mountains"],
+      ["cancun","Cancún","Mexico","Americas",160,4.7,"Relaxation","Cancún","Dec–Apr","Caribbean coast"],
+      ["cdmx","Mexico City","Mexico","Americas",110,4.8,"Food & Coast","Mexico_City","Mar–May","Culinary & arts hub"],
+      ["rio","Rio de Janeiro","Brazil","Americas",130,4.7,"Adventure","Rio_de_Janeiro","Dec–Mar","Sugarloaf & beaches"],
+      ["machupicchu","Machu Picchu","Peru","Americas",145,4.9,"Adventure","Machu_Picchu","May–Sep","Inca citadel"],
+      ["buenosaires","Buenos Aires","Argentina","Americas",105,4.7,"Culture","Buenos_Aires","Oct–Nov, Mar–May","Tango & cafes"],
+      ["patagonia","Patagonia","Argentina","Americas",185,4.9,"Adventure","Patagonia","Nov–Mar","Glaciers & peaks"],
+      // Africa & Middle East (7)
+      ["cairo","Cairo","Egypt","Africa",85,4.7,"Culture","Cairo","Oct–Apr","Great Pyramids"],
+      ["marrakech","Marrakech","Morocco","Africa",95,4.7,"Culture","Marrakesh","Mar–May, Sep–Nov","Souks & riads"],
+      ["capetown","Cape Town","South Africa","Africa",130,4.9,"Adventure","Cape_Town","Nov–Feb","Table Mountain"],
+      ["zanzibar","Zanzibar","Tanzania","Africa",120,4.7,"Relaxation","Zanzibar","Jun–Oct","Spice island"],
+      ["serengeti","Serengeti","Tanzania","Africa",260,4.9,"Adventure","Serengeti","Jun–Oct","Great migration"],
+      ["petra","Petra","Jordan","Africa",140,4.9,"Culture","Petra","Mar–May, Sep–Nov","Rose-red city"],
+      ["maasaimara","Maasai Mara","Kenya","Africa",240,4.9,"Adventure","Maasai_Mara","Jul–Oct","Safari icon"],
+      // Oceania (5)
+      ["sydney","Sydney","Australia","Oceania",210,4.8,"City","Sydney","Sep–Nov, Mar–May","Harbour & beaches"],
+      ["melbourne","Melbourne","Australia","Oceania",185,4.7,"Food & Coast","Melbourne","Mar–May, Sep–Nov","Coffee & laneways"],
+      ["queenstown","Queenstown","New Zealand","Oceania",215,4.9,"Adventure","Queenstown,_New_Zealand","Dec–Feb, Jun–Aug","Adventure capital"],
+      ["bora","Bora Bora","French Polynesia","Oceania",390,4.9,"Luxury","Bora_Bora","May–Oct","Overwater lagoons"],
+      ["fiji","Fiji","Fiji","Oceania",220,4.8,"Relaxation","Fiji","May–Oct","Coral islands"]
     ];
+    const DESTINATIONS = RAW_PLACES.map(([id,name,country,region,pricePerDay,rating,tag,wikiTitle,bestSeason,visitorsNote]) => ({
+      id,name,country,region,pricePerDay,rating,tag,wikiTitle,bestSeason,visitorsNote
+    }));
     const PAYMENT_METHODS = [
       { id:"card", label:"Credit / Debit Card", feeLabel:"Instant · 3D Secure" },
       { id:"wallet", label:"Apple / Google Pay", feeLabel:"1-tap biometric" },
@@ -106,7 +170,14 @@
     const receipt = document.getElementById("booking-confirmation");
     const historyEl = document.getElementById("bookings-history");
 
-    destSel.innerHTML = DESTINATIONS.map((d)=>`<option value="${d.id}">${d.name}, ${d.country} (${money(d.pricePerDay)}/d)</option>`).join("");
+    const regions = [...new Set(DESTINATIONS.map((d) => d.region))];
+    destSel.innerHTML = regions.map((reg) => {
+      const opts = DESTINATIONS.filter((d) => d.region === reg)
+        .map((d) => `<option value="${d.id}">${d.name}, ${d.country} (${money(d.pricePerDay)}/d)</option>`)
+        .join("");
+      return `<optgroup label="${reg}">${opts}</optgroup>`;
+    }).join("");
+
     const pre = new URLSearchParams(location.search).get("dest");
     if (pre && DESTINATIONS.some((d) => d.id === pre)) destSel.value = pre;
 
