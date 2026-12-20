@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book a Trip — Wayfarer</title>
+  <style>
+    :root { --bg:#fff8f2; --surface:#fff; --text:#141c24; --muted:#526273; --coral:#ff5a36; --teal:#008080; --violet:#6d28d9; --border:#eadfd5; --radius:16px; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top right,#fff1e6 0%,var(--bg) 45%,#eefaf8 100%); color:var(--text); line-height:1.6; }
+    .container { width:min(1160px,92%); margin:0 auto; }
+    header { position:sticky; top:0; z-index:30; backdrop-filter:blur(10px); background:rgba(255,255,255,.9); border-bottom:1px solid var(--border); }
+    .nav { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.85rem 0; flex-wrap:wrap; }
+    .brand { font-weight:900; font-size:1.3rem; text-decoration:none; background:linear-gradient(90deg,var(--coral),var(--violet)); -webkit-background-clip:text; color:transparent; }
+    .nav-links { display:flex; gap:.35rem; flex-wrap:wrap; align-items:center; }
+    .nav-links a { text-decoration:none; color:var(--text); padding:.4rem .7rem; border-radius:999px; font-weight:600; font-size:.92rem; }
+    .nav-links a.active, .nav-links a:hover { background:#ffe7df; color:#b92b0e; }
+    .badge { background:var(--coral); color:#fff; font-size:.72rem; padding:.08rem .45rem; border-radius:999px; margin-left:.25rem; }
+    main { padding:1.2rem 0 4rem; }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.25rem; margin-bottom:1.25rem; box-shadow:0 10px 26px rgba(20,28,36,.05); }
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:.95rem; }
+    label { display:flex; flex-direction:column; gap:.32rem; font-weight:700; font-size:.88rem; }
+    input, select { width:100%; padding:.6rem .78rem; border:1px solid var(--border); border-radius:10px; font:inherit; background:#fff; }
+    .pay-methods { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.65rem; margin:.75rem 0 1rem; grid-column:1/-1; }
+    .pay-option { border:2px solid var(--border); border-radius:12px; padding:.75rem; cursor:pointer; font-weight:700; text-align:center; background:#fff; }
+    .pay-option.active { border-color:var(--coral); background:#fff3ee; color:#b92b0e; }
+    .list { list-style:none; display:flex; flex-direction:column; gap:.6rem; }
+    .list li { display:flex; justify-content:space-between; align-items:center; gap:.75rem; flex-wrap:wrap; background:#faf6f2; padding:.75rem .95rem; border-radius:12px; }
+    .meta { font-size:.86rem; color:var(--muted); }
+    .notice { background:#e6f7f2; color:#0b5d49; border:1px solid #9ce0cb; padding:.9rem 1rem; border-radius:12px; margin-top:1rem; }
+    button { border:none; border-radius:10px; padding:.58rem .95rem; font-weight:700; cursor:pointer; }
+    .btn-primary { background:linear-gradient(90deg,var(--coral),#ff7b54); color:#fff; }
+    footer { background:#fff; border-top:1px solid var(--border); padding:1.5rem 0; color:var(--muted); }
+  </style>
+</head>
+<body data-page="booking">
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html">Wayfarer</a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="destinations.html">Destinations <span class="badge" data-saved-count>0</span></a>
+        <a href="destination.html?id=kyoto">Details</a>
+        <a href="planner.html">Planner</a>
+        <a class="active" href="booking.html">Booking</a>
+        <a href="payments.html">Payments</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Book Your Trip</h1>
+    <form id="booking-form" class="panel form-grid">
+      <label>Full Name <input type="text" name="name" required /></label>
+      <label>Email <input type="email" name="email" required /></label>
+      <label>Destination <select id="booking-dest" name="destId"></select></label>
+      <label>Travelers <input type="number" name="travelers" min="1" value="2" required /></label>
+      <label>Nights <input type="number" name="nights" min="1" value="4" required /></label>
+      <div id="payment-methods" class="pay-methods"></div>
+      <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+        <strong id="booking-summary">Estimated Total: $0</strong>
+        <button class="btn-primary" type="submit">Confirm Booking</button>
+      </div>
+    </form>
+
+    <div id="booking-confirmation" class="notice" hidden></div>
+
+    <section class="panel" style="margin-top:1.5rem;">
+      <h2>Recent Bookings</h2>
+      <ul id="bookings-history" class="list"></ul>
+    </section>
+  </main>
+
+  <footer><div class="container">Wayfarer Travel Demo · Multi-page vanilla JS</div></footer>
+
+  <script type="module">
+    const CURRENCIES = { USD:{symbol:"$",rate:1}, NPR:{symbol:"NPR ",rate:134}, EUR:{symbol:"€",rate:0.92}, GBP:{symbol:"£",rate:0.79} };
+    const DESTINATIONS = [
+      { id:"kyoto", name:"Kyoto", country:"Japan", pricePerDay:160 },
+      { id:"kathmandu", name:"Kathmandu", country:"Nepal", pricePerDay:65 },
+      { id:"paris", name:"Paris", country:"France", pricePerDay:215 },
+      { id:"nyc", name:"New York City", country:"USA", pricePerDay:260 }
+    ];
+    const PAYMENT_METHODS = [
+      { id:"card", label:"Credit / Debit Card", feeLabel:"Instant · 3D Secure" },
+      { id:"wallet", label:"Apple / Google Pay", feeLabel:"1-tap biometric" },
+      { id:"qr", label:"QR / Local E-Wallet", feeLabel:"eSewa / Khalti / UPI demo" },
+      { id:"bank", label:"Bank Transfer", feeLabel:"Zero card fee · Invoice" }
+    ];
+    const KEYS = { saved:"wf_saved", bookings:"wf_bookings", currency:"wf_currency" };
+    const read = (k,f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } };
+    const write = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+    const money = (usd) => { const c = CURRENCIES[localStorage.getItem(KEYS.currency) || "USD"] || CURRENCIES.USD; return `${c.symbol}${Math.round(usd * c.rate).toLocaleString()}`; };
+
+    const nav = document.querySelector(".nav");
+    const sel = document.createElement("select"); sel.innerHTML = Object.keys(CURRENCIES).map((c)=>`<option value="${c}">${c}</option>`).join("");
+    sel.value = localStorage.getItem(KEYS.currency) || "USD"; sel.onchange = () => { localStorage.setItem(KEYS.currency, sel.value); location.reload(); };
+    nav.appendChild(sel);
+    document.querySelector("[data-saved-count]").textContent = String(read(KEYS.saved, []).length);
+
+    const form = document.getElementById("booking-form");
+    const destSel = document.getElementById("booking-dest");
+    const payBox = document.getElementById("payment-methods");
+    const summary = document.getElementById("booking-summary");
+    const receipt = document.getElementById("booking-confirmation");
+    const historyEl = document.getElementById("bookings-history");
+
+    destSel.innerHTML = DESTINATIONS.map((d)=>`<option value="${d.id}">${d.name}, ${d.country} (${money(d.pricePerDay)}/d)</option>`).join("");
+    const pre = new URLSearchParams(location.search).get("dest");
+    if (pre && DESTINATIONS.some((d) => d.id === pre)) destSel.value = pre;
+
+    let selectedMethod = "card";
+    payBox.innerHTML = PAYMENT_METHODS.map((m)=>`<div class="pay-option ${m.id===selectedMethod?"active":""}" data-pay="${m.id}"><div>${m.label}</div><div class="meta">${m.feeLabel}</div></div>`).join("");
+    payBox.onclick = (e) => { const opt = e.target.closest("[data-pay]"); if (!opt) return; selectedMethod = opt.dataset.pay; payBox.querySelectorAll(".pay-option").forEach((o)=>o.classList.toggle("active",o===opt)); };
+
+    const calc = () => {
+      const d = DESTINATIONS.find((x)=>x.id===destSel.value) || DESTINATIONS[0];
+      const travelers = Math.max(1, Number(form.travelers.value) || 1);
+      const nights = Math.max(1, Number(form.nights.value) || 1);
+      const total = d.pricePerDay * travelers * nights;
+      summary.textContent = `Estimated Total: ${money(total)}`;
+      return { d, travelers, nights, total };
+    };
+    const renderHistory = () => {
+      const bookings = read(KEYS.bookings, []);
+      historyEl.innerHTML = bookings.length ? bookings.map((b)=>`<li><div><strong>${b.ref}</strong> · ${b.destination} <div class="meta">${b.date} · ${b.method}</div></div><strong>${money(b.total)}</strong></li>`).join("") : `<li>No bookings yet.</li>`;
+    };
+    form.oninput = calc; calc(); renderHistory();
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const { d, travelers, nights, total } = calc();
+      const ref = `WF-${Math.floor(100000 + Math.random()*900000)}`;
+      const bookings = read(KEYS.bookings, []);
+      bookings.unshift({ ref, name:form.name.value, destination:`${d.name} (${travelers}p, ${nights}n)`, method:selectedMethod.toUpperCase(), total, date:new Date().toLocaleDateString() });
+      write(KEYS.bookings, bookings);
+      receipt.hidden = false; receipt.innerHTML = `<strong>Confirmed (${ref})</strong> — ${d.name} via ${selectedMethod.toUpperCase()} · ${money(total)}.`;
+      renderHistory();
+    };
+  </script>
+</body>
+</html>

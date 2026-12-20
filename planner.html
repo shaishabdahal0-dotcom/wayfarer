@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trip Planner — Wayfarer</title>
+  <style>
+    :root { --bg:#fff8f2; --surface:#fff; --text:#141c24; --muted:#526273; --coral:#ff5a36; --teal:#008080; --violet:#6d28d9; --border:#eadfd5; --radius:16px; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top right,#fff1e6 0%,var(--bg) 45%,#eefaf8 100%); color:var(--text); line-height:1.6; }
+    .container { width:min(1160px,92%); margin:0 auto; }
+    header { position:sticky; top:0; z-index:30; backdrop-filter:blur(10px); background:rgba(255,255,255,.9); border-bottom:1px solid var(--border); }
+    .nav { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.85rem 0; flex-wrap:wrap; }
+    .brand { font-weight:900; font-size:1.3rem; text-decoration:none; background:linear-gradient(90deg,var(--coral),var(--violet)); -webkit-background-clip:text; color:transparent; }
+    .nav-links { display:flex; gap:.35rem; flex-wrap:wrap; align-items:center; }
+    .nav-links a { text-decoration:none; color:var(--text); padding:.4rem .7rem; border-radius:999px; font-weight:600; font-size:.92rem; }
+    .nav-links a.active, .nav-links a:hover { background:#ffe7df; color:#b92b0e; }
+    .badge { background:var(--coral); color:#fff; font-size:.72rem; padding:.08rem .45rem; border-radius:999px; margin-left:.25rem; }
+    main { padding:1.2rem 0 4rem; }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.25rem; margin-bottom:1.25rem; box-shadow:0 10px 26px rgba(20,28,36,.05); }
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:.95rem; }
+    label { display:flex; flex-direction:column; gap:.32rem; font-weight:700; font-size:.88rem; }
+    input, select { width:100%; padding:.6rem .78rem; border:1px solid var(--border); border-radius:10px; font:inherit; background:#fff; }
+    button { border:none; border-radius:10px; padding:.58rem .95rem; font-weight:700; cursor:pointer; }
+    .btn-primary { background:linear-gradient(90deg,var(--coral),#ff7b54); color:#fff; }
+    .btn-secondary { background:#f1ece6; color:var(--text); }
+    .list { list-style:none; display:flex; flex-direction:column; gap:.6rem; }
+    .list li { display:flex; justify-content:space-between; align-items:center; gap:.75rem; flex-wrap:wrap; background:#faf6f2; padding:.75rem .95rem; border-radius:12px; }
+    .meta { font-size:.86rem; color:var(--muted); }
+    footer { background:#fff; border-top:1px solid var(--border); padding:1.5rem 0; color:var(--muted); }
+  </style>
+</head>
+<body data-page="planner">
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html">Wayfarer</a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="destinations.html">Destinations <span class="badge" data-saved-count>0</span></a>
+        <a href="destination.html?id=kyoto">Details</a>
+        <a class="active" href="planner.html">Planner</a>
+        <a href="booking.html">Booking</a>
+        <a href="payments.html">Payments</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Itinerary Planner</h1>
+    <form id="planner-form" class="panel form-grid">
+      <label>Day # <input type="number" name="day" min="1" value="1" required /></label>
+      <label>Destination <select id="planner-dest" name="destId"></select></label>
+      <label>Days <input type="number" name="days" min="1" value="2" required /></label>
+      <label>Activity <input type="text" name="activity" placeholder="Museum tour, ferry..." required /></label>
+      <div style="align-self:end;"><button class="btn-primary" type="submit">Add Stop</button></div>
+    </form>
+
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+        <h2>Your Stops</h2>
+        <div>Estimated Total: <strong id="planner-total">$0</strong></div>
+      </div>
+      <ul id="itinerary-list" class="list"></ul>
+    </section>
+  </main>
+
+  <footer><div class="container">Wayfarer Travel Demo · Multi-page vanilla JS</div></footer>
+
+  <script type="module">
+    const CURRENCIES = { USD:{symbol:"$",rate:1}, NPR:{symbol:"NPR ",rate:134}, EUR:{symbol:"€",rate:0.92}, GBP:{symbol:"£",rate:0.79} };
+    const DESTINATIONS = [
+      { id:"kyoto", name:"Kyoto", country:"Japan", pricePerDay:160 },
+      { id:"kathmandu", name:"Kathmandu", country:"Nepal", pricePerDay:65 },
+      { id:"paris", name:"Paris", country:"France", pricePerDay:215 },
+      { id:"nyc", name:"New York City", country:"USA", pricePerDay:260 }
+    ];
+    const KEYS = { saved:"wf_saved", itinerary:"wf_itinerary", currency:"wf_currency" };
+    const read = (k,f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } };
+    const write = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+    const money = (usd) => { const c = CURRENCIES[localStorage.getItem(KEYS.currency) || "USD"] || CURRENCIES.USD; return `${c.symbol}${Math.round(usd * c.rate).toLocaleString()}`; };
+
+    const nav = document.querySelector(".nav");
+    const sel = document.createElement("select"); sel.innerHTML = Object.keys(CURRENCIES).map((c)=>`<option value="${c}">${c}</option>`).join("");
+    sel.value = localStorage.getItem(KEYS.currency) || "USD"; sel.onchange = () => { localStorage.setItem(KEYS.currency, sel.value); location.reload(); };
+    nav.appendChild(sel);
+    document.querySelector("[data-saved-count]").textContent = String(read(KEYS.saved, []).length);
+
+    const form = document.getElementById("planner-form");
+    const listEl = document.getElementById("itinerary-list");
+    const totalEl = document.getElementById("planner-total");
+    const destSel = document.getElementById("planner-dest");
+    destSel.innerHTML = DESTINATIONS.map((d)=>`<option value="${d.id}">${d.name}, ${d.country} (${money(d.pricePerDay)}/d)</option>`).join("");
+
+    const renderPlan = () => {
+      const items = read(KEYS.itinerary, []);
+      let sum = 0;
+      listEl.innerHTML = items.length ? items.map((it, i) => {
+        const d = DESTINATIONS.find((x) => x.id === it.destId) || DESTINATIONS[0];
+        const cost = d.pricePerDay * it.days; sum += cost;
+        return `<li><div><strong>Day ${it.day}: ${d.name}</strong> — ${it.activity} <div class="meta">${it.days}d · ${money(cost)}</div></div><button class="btn-secondary" data-rm="${i}">Remove</button></li>`;
+      }).join("") : `<li>No stops yet.</li>`;
+      totalEl.textContent = money(sum);
+    };
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const items = read(KEYS.itinerary, []);
+      items.push({ day:Number(fd.get("day")), destId:fd.get("destId"), days:Number(fd.get("days")), activity:fd.get("activity") });
+      write(KEYS.itinerary, items); form.reset(); renderPlan();
+    };
+    listEl.onclick = (e) => {
+      const b = e.target.closest("[data-rm]"); if (!b) return;
+      const items = read(KEYS.itinerary, []); items.splice(Number(b.dataset.rm), 1); write(KEYS.itinerary, items); renderPlan();
+    };
+    renderPlan();
+  </script>
+</body>
+</html>

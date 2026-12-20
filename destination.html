@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Destination Details — Wayfarer</title>
+  <style>
+    :root { --bg:#fff8f2; --surface:#fff; --text:#141c24; --muted:#526273; --coral:#ff5a36; --teal:#008080; --violet:#6d28d9; --border:#eadfd5; --radius:16px; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top right,#fff1e6 0%,var(--bg) 45%,#eefaf8 100%); color:var(--text); line-height:1.6; }
+    .container { width:min(1160px,92%); margin:0 auto; }
+    header { position:sticky; top:0; z-index:30; backdrop-filter:blur(10px); background:rgba(255,255,255,.9); border-bottom:1px solid var(--border); }
+    .nav { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.85rem 0; flex-wrap:wrap; }
+    .brand { font-weight:900; font-size:1.3rem; text-decoration:none; background:linear-gradient(90deg,var(--coral),var(--violet)); -webkit-background-clip:text; color:transparent; }
+    .nav-links { display:flex; gap:.35rem; flex-wrap:wrap; align-items:center; }
+    .nav-links a { text-decoration:none; color:var(--text); padding:.4rem .7rem; border-radius:999px; font-weight:600; font-size:.92rem; }
+    .nav-links a.active, .nav-links a:hover { background:#ffe7df; color:#b92b0e; }
+    .badge { background:var(--coral); color:#fff; font-size:.72rem; padding:.08rem .45rem; border-radius:999px; margin-left:.25rem; }
+    main { padding:1.2rem 0 4rem; }
+    .two-col { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:1.3rem; }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.25rem; box-shadow:0 10px 26px rgba(20,28,36,.05); }
+    .gallery-main { width:100%; height:340px; object-fit:cover; border-radius:var(--radius); margin-bottom:.75rem; }
+    .chip { display:inline-block; font-size:.78rem; font-weight:700; padding:.2rem .6rem; border-radius:999px; background:#fff0ea; color:#c23314; }
+    .price { font-size:1.15rem; font-weight:800; color:var(--teal); }
+    .meta { font-size:.86rem; color:var(--muted); }
+    .card-actions { display:flex; gap:.45rem; flex-wrap:wrap; }
+    button, .btn { border:none; border-radius:10px; padding:.58rem .95rem; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
+    .btn-primary { background:linear-gradient(90deg,var(--coral),#ff7b54); color:#fff; }
+    .btn-teal { background:var(--teal); color:#fff; }
+    .btn-secondary { background:#f1ece6; color:var(--text); }
+    .btn-ghost { background:transparent; border:1px solid var(--border); color:var(--text); }
+    select { padding:.5rem .7rem; border:1px solid var(--border); border-radius:10px; background:#fff; }
+    .toast-stack { position:fixed; right:1rem; bottom:1rem; display:flex; flex-direction:column; gap:.5rem; z-index:70; }
+    .toast { background:var(--text); color:#fff; padding:.7rem 1rem; border-radius:12px; }
+    footer { background:#fff; border-top:1px solid var(--border); padding:1.5rem 0; color:var(--muted); }
+  </style>
+</head>
+<body data-page="detail">
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html">Wayfarer</a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="destinations.html">Destinations <span class="badge" data-saved-count>0</span></a>
+        <a class="active" href="destination.html?id=kyoto">Details</a>
+        <a href="planner.html">Planner</a>
+        <a href="booking.html">Booking</a>
+        <a href="payments.html">Payments</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div style="margin-bottom:1rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+      <a class="btn btn-secondary" href="destinations.html">← All Destinations</a>
+      <a class="btn btn-ghost" href="destination.html?id=kyoto">Kyoto</a>
+      <a class="btn btn-ghost" href="destination.html?id=kathmandu">Kathmandu</a>
+      <a class="btn btn-ghost" href="destination.html?id=lisbon">Lisbon</a>
+      <a class="btn btn-ghost" href="destination.html?id=amalfi">Amalfi Coast</a>
+    </div>
+    <div id="detail-view"></div>
+  </main>
+
+  <footer><div class="container">Wayfarer Travel · Interactive Multi-Page Demo</div></footer>
+
+  <script type="module">
+    const CURRENCIES = { USD:{symbol:"$",rate:1}, NPR:{symbol:"NPR ",rate:134}, EUR:{symbol:"€",rate:0.92}, GBP:{symbol:"£",rate:0.79} };
+    const DESTINATIONS = [
+      { id:"kyoto", name:"Kyoto", country:"Japan", region:"Asia", pricePerDay:160, rating:4.9, tag:"Culture", wikiTitle:"Kyoto", bestSeason:"Mar–May, Oct–Nov", visitorsNote:"Top cultural hub" },
+      { id:"kathmandu", name:"Kathmandu", country:"Nepal", region:"Asia", pricePerDay:65, rating:4.7, tag:"Culture", wikiTitle:"Kathmandu", bestSeason:"Oct–Dec, Mar–May", visitorsNote:"Himalayan gateway" },
+      { id:"lisbon", name:"Lisbon", country:"Portugal", region:"Europe", pricePerDay:135, rating:4.8, tag:"Food & Coast", wikiTitle:"Lisbon", bestSeason:"Apr–Jun, Sep–Oct", visitorsNote:"Trams & tiles" },
+      { id:"amalfi", name:"Amalfi Coast", country:"Italy", region:"Europe", pricePerDay:230, rating:4.8, tag:"Relaxation", wikiTitle:"Amalfi_Coast", bestSeason:"May–Sep", visitorsNote:"Cliffside villages" }
+    ];
+    const KEYS = { saved:"wf_saved", itinerary:"wf_itinerary", currency:"wf_currency" };
+    const read = (k,f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } };
+    const write = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+    const money = (usd) => { const c = CURRENCIES[localStorage.getItem(KEYS.currency) || "USD"] || CURRENCIES.USD; return `${c.symbol}${Math.round(usd * c.rate).toLocaleString()}`; };
+    const toast = (msg) => {
+      const s = document.querySelector(".toast-stack") || Object.assign(document.createElement("div"), { className:"toast-stack" });
+      if (!s.parentNode) document.body.appendChild(s);
+      const el = Object.assign(document.createElement("div"), { className:"toast", textContent:msg });
+      s.appendChild(el); setTimeout(() => el.remove(), 3500);
+    };
+
+    const nav = document.querySelector(".nav");
+    const sel = document.createElement("select"); sel.innerHTML = Object.keys(CURRENCIES).map((c)=>`<option value="${c}">${c}</option>`).join("");
+    sel.value = localStorage.getItem(KEYS.currency) || "USD"; sel.onchange = () => { localStorage.setItem(KEYS.currency, sel.value); location.reload(); };
+    nav.appendChild(sel);
+    document.querySelector("[data-saved-count]").textContent = String(read(KEYS.saved, []).length);
+
+    const id = new URLSearchParams(location.search).get("id") || DESTINATIONS[0].id;
+    const dest = DESTINATIONS.find((d) => d.id === id) || DESTINATIONS[0];
+    const mount = document.getElementById("detail-view");
+    mount.innerHTML = `<div class="panel">Loading live destination details for <strong>${dest.name}</strong>…</div>`;
+
+    let info = { image:"", extract:dest.visitorsNote, lat:null, lon:null, pageUrl:"https://en.wikipedia.org" };
+    try {
+      const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(dest.wikiTitle)}`);
+      if (res.ok) {
+        const data = await res.json();
+        info = { image:data.originalimage?.source || data.thumbnail?.source || "", extract:data.extract || dest.visitorsNote, lat:data.coordinates?.lat ?? null, lon:data.coordinates?.lon ?? null, pageUrl:data.content_urls?.desktop?.page || info.pageUrl };
+      }
+    } catch {}
+
+    const mapQ = info.lat !== null ? `${info.lat},${info.lon}` : encodeURIComponent(`${dest.name} ${dest.country}`);
+    mount.innerHTML = `<div class="two-col"><div class="panel">${info.image ? `<img class="gallery-main" src="${info.image}" alt="${dest.name}" />` : ""}<div class="card-actions"><a class="btn btn-secondary" href="${info.pageUrl}" target="_blank" rel="noopener">Wikipedia Guide ↗</a></div></div><div class="panel"><span class="chip">${dest.region} · ${dest.tag}</span><h1 style="margin:.5rem 0;">${dest.name}, ${dest.country}</h1><p class="meta">Best season: ${dest.bestSeason} · Rating: ★ ${dest.rating} · ${dest.visitorsNote}</p><p style="margin:.85rem 0;">${info.extract}</p><div class="price" style="margin-bottom:1rem;">Est. ${money(dest.pricePerDay)} / day</div><div class="card-actions"><button class="btn-teal" id="add-to-plan">Add 3 Days to Planner</button><a class="btn btn-primary" href="booking.html?dest=${encodeURIComponent(dest.id)}">Book Now</a></div><iframe title="Map of ${dest.name}" style="width:100%;height:260px;border:0;border-radius:12px;margin-top:.75rem;" loading="lazy" src="https://maps.google.com/maps?q=${mapQ}&z=11&output=embed"></iframe></div></div>`;
+    mount.querySelector("#add-to-plan")?.addEventListener("click", () => {
+      const plan = read(KEYS.itinerary, []);
+      plan.push({ day:plan.length+1, destId:dest.id, days:3, activity:`Explore ${dest.name}` });
+      write(KEYS.itinerary, plan); toast(`Added ${dest.name} to Planner`);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payments & Receipts — Wayfarer</title>
+  <style>
+    :root { --bg:#fff8f2; --surface:#fff; --text:#141c24; --muted:#526273; --coral:#ff5a36; --teal:#008080; --violet:#6d28d9; --border:#eadfd5; --radius:16px; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top right,#fff1e6 0%,var(--bg) 45%,#eefaf8 100%); color:var(--text); line-height:1.6; }
+    .container { width:min(1160px,92%); margin:0 auto; }
+    header { position:sticky; top:0; z-index:30; backdrop-filter:blur(10px); background:rgba(255,255,255,.9); border-bottom:1px solid var(--border); }
+    .nav { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.85rem 0; flex-wrap:wrap; }
+    .brand { font-weight:900; font-size:1.3rem; text-decoration:none; background:linear-gradient(90deg,var(--coral),var(--violet)); -webkit-background-clip:text; color:transparent; }
+    .nav-links { display:flex; gap:.35rem; flex-wrap:wrap; align-items:center; }
+    .nav-links a { text-decoration:none; color:var(--text); padding:.4rem .7rem; border-radius:999px; font-weight:600; font-size:.92rem; }
+    .nav-links a.active, .nav-links a:hover { background:#ffe7df; color:#b92b0e; }
+    .badge { background:var(--coral); color:#fff; font-size:.72rem; padding:.08rem .45rem; border-radius:999px; margin-left:.25rem; }
+    main { padding:1.2rem 0 4rem; }
+    .two-col { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:1.3rem; }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.25rem; box-shadow:0 10px 26px rgba(20,28,36,.05); }
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:.8rem; }
+    label { display:flex; flex-direction:column; gap:.32rem; font-weight:700; font-size:.88rem; }
+    input, select { width:100%; padding:.6rem .78rem; border:1px solid var(--border); border-radius:10px; font:inherit; background:#fff; }
+    .list { list-style:none; display:flex; flex-direction:column; gap:.6rem; }
+    .list li { display:flex; justify-content:space-between; align-items:center; gap:.75rem; flex-wrap:wrap; background:#faf6f2; padding:.75rem .95rem; border-radius:12px; }
+    .meta { font-size:.86rem; color:var(--muted); }
+    button { border:none; border-radius:10px; padding:.58rem .95rem; font-weight:700; cursor:pointer; }
+    .btn-primary { background:linear-gradient(90deg,var(--coral),#ff7b54); color:#fff; }
+    .btn-secondary { background:#f1ece6; color:var(--text); }
+    footer { background:#fff; border-top:1px solid var(--border); padding:1.5rem 0; color:var(--muted); margin-top:2rem; }
+  </style>
+</head>
+<body data-page="payments">
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html">Wayfarer</a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="destinations.html">Destinations <span class="badge" data-saved-count>0</span></a>
+        <a href="destination.html?id=kyoto">Details</a>
+        <a href="planner.html">Planner</a>
+        <a href="booking.html">Booking</a>
+        <a class="active" href="payments.html">Payments</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Payments & Receipts</h1>
+    <div class="two-col">
+      <section class="panel">
+        <h2>Saved Payment Methods</h2>
+        <ul id="saved-methods" class="list" style="margin-bottom:1rem;"></ul>
+        <form id="add-method-form" class="form-grid">
+          <label>Type <select name="type"><option>Card</option><option>Wallet</option><option>QR / E-Wallet</option><option>Bank</option></select></label>
+          <label>Label <input name="label" placeholder="e.g. eSewa •••• 91, Visa •••• 1044" required /></label>
+          <div style="align-self:end;"><button class="btn-primary" type="submit">Add Method</button></div>
+        </form>
+      </section>
+      <section class="panel">
+        <h2>Booking Receipts</h2>
+        <ul id="receipts-list" class="list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer><div class="container">Wayfarer Travel Demo · Multi-page vanilla JS</div></footer>
+
+  <script type="module">
+    const CURRENCIES = { USD:{symbol:"$",rate:1}, NPR:{symbol:"NPR ",rate:134}, EUR:{symbol:"€",rate:0.92}, GBP:{symbol:"£",rate:0.79} };
+    const KEYS = { saved:"wf_saved", bookings:"wf_bookings", methods:"wf_payment_methods", currency:"wf_currency" };
+    const read = (k,f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } };
+    const write = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+    const money = (usd) => { const c = CURRENCIES[localStorage.getItem(KEYS.currency) || "USD"] || CURRENCIES.USD; return `${c.symbol}${Math.round(usd * c.rate).toLocaleString()}`; };
+
+    const nav = document.querySelector(".nav");
+    const sel = document.createElement("select"); sel.innerHTML = Object.keys(CURRENCIES).map((c)=>`<option value="${c}">${c}</option>`).join("");
+    sel.value = localStorage.getItem(KEYS.currency) || "USD"; sel.onchange = () => { localStorage.setItem(KEYS.currency, sel.value); location.reload(); };
+    nav.appendChild(sel);
+    document.querySelector("[data-saved-count]").textContent = String(read(KEYS.saved, []).length);
+
+    const methodsList = document.getElementById("saved-methods");
+    const methodForm = document.getElementById("add-method-form");
+    const receiptsList = document.getElementById("receipts-list");
+
+    const renderMethods = () => {
+      const list = read(KEYS.methods, [{ type:"Card", label:"Visa •••• 4242" }]);
+      methodsList.innerHTML = list.map((m,i)=>`<li><div><strong>${m.type}</strong> · ${m.label}</div><button class="btn-secondary" data-del="${i}">Remove</button></li>`).join("");
+    };
+    methodForm.onsubmit = (e) => {
+      e.preventDefault();
+      const fd = new FormData(methodForm);
+      const list = read(KEYS.methods, []);
+      list.push({ type:fd.get("type"), label:fd.get("label") });
+      write(KEYS.methods, list); methodForm.reset(); renderMethods();
+    };
+    methodsList.onclick = (e) => {
+      const b = e.target.closest("[data-del]"); if (!b) return;
+      const list = read(KEYS.methods, []); list.splice(Number(b.dataset.del), 1); write(KEYS.methods, list); renderMethods();
+    };
+
+    const bookings = read(KEYS.bookings, []);
+    receiptsList.innerHTML = bookings.length ? bookings.map((b)=>`<li><div><strong>${b.ref}</strong> · ${b.destination} <div class="meta">${b.date} · ${b.method}</div></div><strong>${money(b.total)}</strong></li>`).join("") : `<li>No receipts yet.</li>`;
+    renderMethods();
+  </script>
+</body>
+</html>

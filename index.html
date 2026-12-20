@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wayfarer — Travel Multi-Page Site</title>
+  <style>
+    :root {
+      --bg: #fff8f2;
+      --surface: #ffffff;
+      --text: #141c24;
+      --muted: #526273;
+      --coral: #ff5a36;
+      --teal: #008080;
+      --amber: #f59e0b;
+      --violet: #6d28d9;
+      --border: #eadfd5;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #fff1e6 0%, var(--bg) 45%, #eefaf8 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container { width: min(1160px, 92%); margin: 0 auto; }
+    header {
+      position: sticky; top: 0; z-index: 30; backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.9); border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.85rem 0; flex-wrap: wrap; }
+    .brand {
+      font-weight: 900; font-size: 1.3rem; text-decoration: none;
+      background: linear-gradient(90deg, var(--coral), var(--violet));
+      -webkit-background-clip: text; color: transparent;
+    }
+    .nav-links { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; }
+    .nav-links a { text-decoration: none; color: var(--text); padding: 0.4rem 0.7rem; border-radius: 999px; font-weight: 600; font-size: 0.92rem; }
+    .nav-links a.active, .nav-links a:hover { background: #ffe7df; color: #b92b0e; }
+    .badge { background: var(--coral); color: #fff; font-size: 0.72rem; padding: 0.08rem 0.45rem; border-radius: 999px; margin-left: 0.25rem; }
+    .hero {
+      position: relative; color: #fff; padding: 4.5rem 0; margin-bottom: 2rem; overflow: hidden;
+      background: linear-gradient(120deg, rgba(20, 28, 36, 0.72), rgba(0, 128, 128, 0.58)),
+        var(--hero-img, linear-gradient(120deg, #ff5a36, #008080)) center/cover;
+    }
+    .hero h1 { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height: 1.12; margin-bottom: 0.75rem; }
+    .hero p { max-width: 60ch; font-size: 1.05rem; margin-bottom: 1.4rem; }
+    main { padding: 1.2rem 0 4rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.3rem; }
+    .card, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 10px 26px rgba(20, 28, 36, 0.05); }
+    .card { overflow: hidden; display: flex; flex-direction: column; transition: transform 0.18s ease; }
+    .card:hover { transform: translateY(-4px); }
+    .card img { width: 100%; height: 195px; object-fit: cover; }
+    .card-body { padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.45rem; flex: 1; }
+    .chip { display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; background: #fff0ea; color: #c23314; }
+    .price { font-size: 1.15rem; font-weight: 800; color: var(--teal); }
+    .meta { font-size: 0.86rem; color: var(--muted); }
+    .card-actions { margin-top: auto; display: flex; gap: 0.45rem; flex-wrap: wrap; padding-top: 0.5rem; }
+    .toolbar, .pill-row { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-bottom: 1.1rem; }
+    .pill { border: 1px solid var(--border); background: #fff; padding: 0.38rem 0.82rem; border-radius: 999px; cursor: pointer; font-weight: 600; }
+    .pill.active { background: linear-gradient(90deg, var(--coral), var(--amber)); color: #fff; border-color: transparent; }
+    button, .btn { border: none; border-radius: 10px; padding: 0.58rem 0.95rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; }
+    .btn-primary { background: linear-gradient(90deg, var(--coral), #ff7b54); color: #fff; }
+    .btn-secondary { background: #f1ece6; color: var(--text); }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-light { background: #fff; color: var(--text); }
+    input, select { width: 100%; padding: 0.6rem 0.78rem; border: 1px solid var(--border); border-radius: 10px; font: inherit; background: #fff; }
+    .toolbar input, .toolbar select { width: auto; min-width: 170px; }
+    .toast-stack { position: fixed; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; gap: 0.5rem; z-index: 70; }
+    .toast { background: var(--text); color: #fff; padding: 0.7rem 1rem; border-radius: 12px; box-shadow: 0 12px 24px rgba(0, 0, 0, 0.22); }
+    footer { background: #fff; border-top: 1px solid var(--border); padding: 1.5rem 0; color: var(--muted); }
+  </style>
+</head>
+<body data-page="home">
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html">Wayfarer</a>
+      <nav class="nav-links">
+        <a class="active" href="index.html">Home</a>
+        <a href="destinations.html">Destinations <span class="badge" data-saved-count>0</span></a>
+        <a href="destination.html?id=kyoto">Details</a>
+        <a href="planner.html">Planner</a>
+        <a href="booking.html">Booking</a>
+        <a href="payments.html">Payments</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>Explore the world, one page at a time.</h1>
+      <p>Browse curated destinations, build a day-by-day itinerary, and estimate trip bookings.</p>
+      <form id="quick-search-form" class="toolbar">
+        <input type="text" name="q" placeholder="City, country, or vibe..." />
+        <select name="region">
+          <option value="">All Regions</option>
+          <option value="Asia">Asia</option>
+          <option value="Europe">Europe</option>
+          <option value="Americas">Americas</option>
+          <option value="Africa">Africa</option>
+          <option value="Oceania">Oceania</option>
+        </select>
+        <button class="btn-light" type="submit">Search</button>
+      </form>
+    </div>
+  </section>
+
+  <main class="container">
+    <h2>Featured Destinations</h2>
+    <div id="vibe-pills" class="pill-row"></div>
+    <div id="featured-grid" class="grid"></div>
+  </main>
+
+  <footer><div class="container">Wayfarer Travel Demo · Multi-page vanilla JS</div></footer>
+
+  <script type="module">
+    const CURRENCIES = { USD: { symbol: "$", rate: 1 }, NPR: { symbol: "NPR ", rate: 134 }, EUR: { symbol: "€", rate: 0.92 }, GBP: { symbol: "£", rate: 0.79 } };
+    const RAW_PLACES = [
+      ["kyoto", "Kyoto", "Japan", "Asia", 160, 4.9, "Culture", "Kyoto", "Mar–May, Oct–Nov", "Top cultural hub"],
+      ["tokyo", "Tokyo", "Japan", "Asia", 175, 4.9, "City", "Tokyo", "Mar–May, Oct–Nov", "Most visited megacity"],
+      ["kathmandu", "Kathmandu", "Nepal", "Asia", 65, 4.7, "Culture", "Kathmandu", "Oct–Dec, Mar–May", "Himalayan gateway"],
+      ["pokhara", "Pokhara", "Nepal", "Asia", 70, 4.8, "Adventure", "Pokhara", "Oct–Dec, Mar–May", "Lakes & Annapurna views"],
+      ["bali", "Bali", "Indonesia", "Asia", 95, 4.8, "Relaxation", "Bali", "Apr–Oct", "Beaches & temples"],
+      ["paris", "Paris", "France", "Europe", 215, 4.8, "Culture", "Paris", "Apr–Jun, Sep–Oct", "Most visited city in Europe"],
+      ["rome", "Rome", "Italy", "Europe", 185, 4.9, "Culture", "Rome", "Apr–Jun, Sep–Oct", "Eternal City"],
+      ["lisbon", "Lisbon", "Portugal", "Europe", 135, 4.8, "Food & Coast", "Lisbon", "Apr–Jun, Sep–Oct", "Trams & tiles"],
+      ["amalfi", "Amalfi Coast", "Italy", "Europe", 230, 4.8, "Relaxation", "Amalfi_Coast", "May–Sep", "Cliffside villages"],
+      ["nyc", "New York City", "USA", "Americas", 260, 4.8, "City", "New_York_City", "Apr–Jun, Sep–Nov", "Global icon"],
+      ["banff", "Banff", "Canada", "Americas", 195, 4.9, "Adventure", "Banff_National_Park", "Jun–Sep, Dec–Mar", "Alpine lakes"],
+      ["capetown", "Cape Town", "South Africa", "Africa", 130, 4.9, "Adventure", "Cape_Town", "Nov–Feb", "Table Mountain"],
+      ["queenstown", "Queenstown", "New Zealand", "Oceania", 215, 4.9, "Adventure", "Queenstown,_New_Zealand", "Dec–Feb, Jun–Aug", "Adventure capital"]
+    ];
+    const DESTINATIONS = RAW_PLACES.map(([id, name, country, region, pricePerDay, rating, tag, wikiTitle, bestSeason, visitorsNote]) => ({
+      id, name, country, region, pricePerDay, rating, tag, wikiTitle, bestSeason, visitorsNote,
+      googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name}, ${country}`)}` }));  const KEYS = { saved: "wf_saved", currency: "wf_currency", wikiCache: "wf_wiki_cache_v1" }; const read = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } }; const write = (k, v) => localStorage.setItem(k, JSON.stringify(v)); const money = (usd) => { const c = CURRENCIES[localStorage.getItem(KEYS.currency) \vert{}\vert{} "USD"] \vert{}\vert{} CURRENCIES.USD; return `${c.symbol}${Math.round(usd * c.rate).toLocaleString()}`; }; const toast = (msg) => { let s = document.querySelector(".toast-stack") \vert{}\vert{} Object.assign(document.createElement("div"), { className: "toast-stack" }); if (!s.parentNode) document.body.appendChild(s); const el = Object.assign(document.createElement("div"), { className: "toast", textContent: msg }); s.appendChild(el); setTimeout(() => el.remove(), 3500); }; const wikiMemory = read(KEYS.wikiCache, {}); const FALLBACK_IMG = "data:image/svg+xml,\%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'\%3E\%3Crect width='800' height='500' fill='\%23008080'/\%3E\%3C/svg\%3E";  async function fetchLivePlaceInfo(dest) { if (wikiMemory[dest.wikiTitle]) return wikiMemory[dest.wikiTitle]; try { const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(dest.wikiTitle)}`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const info = { image: data.thumbnail?.source || FALLBACK_IMG, extract: data.extract || dest.visitorsNote };
+        wikiMemory[dest.wikiTitle] = info; write(KEYS.wikiCache, wikiMemory); return info;
+      } catch { return { image: FALLBACK_IMG, extract: dest.visitorsNote }; }
+    }
+
+    function injectChrome() {
+      const nav = document.querySelector(".nav");
+      if (nav && !document.getElementById("currency-sel")) {
+        const sel = document.createElement("select"); sel.id = "currency-sel"; sel.style.width = "auto";
+        sel.innerHTML = Object.keys(CURRENCIES).map((c) => `<option value="${c}">${c}</option>`).join("");
+        sel.value = localStorage.getItem(KEYS.currency) || "USD";
+        sel.onchange = () => { localStorage.setItem(KEYS.currency, sel.value); location.reload(); };
+        nav.appendChild(sel);
+      }
+      const badge = document.querySelector("[data-saved-count]");
+      if (badge) badge.textContent = String(read(KEYS.saved, []).length);
+    }
+
+    function cardHTML(d) {
+      const saved = new Set(read(KEYS.saved, []));
+      const cached = wikiMemory[d.wikiTitle];
+      return `<article class="card"><img src="${cached?.image \vert{}\vert{} FALLBACK_IMG}" data-wiki="${d.id}" alt="${d.name},${d.country}" loading="lazy" /><div class="card-body"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="chip">${d.tag}</span><span class="meta">★ ${d.rating}</span></div><h3>${d.name},${d.country}</h3><p class="meta">${d.region} · Best: ${d.bestSeason}</p><p data-live-desc>${cached?.extract ? cached.extract.slice(0, 115) + "…" : d.visitorsNote}</p><div class="price">${money(d.pricePerDay)} / day</div><div class="card-actions"><a class="btn btn-secondary" href="destination.html?id=${encodeURIComponent(d.id)}">Details</a><button class="btn-ghost" data-save="${d.id}">${saved.has(d.id) ? "Saved ✓" : "Save"}</button><a class="btn btn-ghost" href="${d.googleMapsUrl}" target="_blank" rel="noopener">Maps ↗</a><a class="btn btn-primary" href="booking.html?dest=${encodeURIComponent(d.id)}">Book</a></div></div></article>`;
+    }
+
+    injectChrome();
+    document.getElementById("quick-search-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      location.href = `destinations.html?q=${encodeURIComponent(fd.get("q") \vert{}\vert{} "")}&region=${encodeURIComponent(fd.get("region") || "")}`;
+    });
+
+    const grid = document.getElementById("featured-grid");
+    const pills = document.getElementById("vibe-pills");
+    let vibe = "";
+    const render = () => {
+      const list = (vibe ? DESTINATIONS.filter((d) => d.tag === vibe) : DESTINATIONS).slice(0, 12);
+      grid.innerHTML = list.map(cardHTML).join("");
+      Promise.allSettled([...grid.querySelectorAll("img[data-wiki]")].map(async (img) => {
+        const dest = DESTINATIONS.find((d) => d.id === img.dataset.wiki);
+        if (!dest) return;
+        const info = await fetchLivePlaceInfo(dest);
+        img.src = info.image;
+        const desc = img.closest(".card")?.querySelector("[data-live-desc]");
+        if (desc && info.extract) desc.textContent = info.extract.slice(0, 120) + "…";
+      }));
+    };
+    const tags = ["", ...new Set(DESTINATIONS.map((d) => d.tag))];
+    pills.innerHTML = tags.map((t) => `<button class="pill ${t === vibe ? "active" : ""}" data-vibe="${t}">${t \vert{}\vert{} "Top Worldwide"}</button>`).join(""); pills.onclick = (e) => { const b = e.target.closest("[data-vibe]"); if (!b) return; vibe = b.dataset.vibe; pills.querySelectorAll(".pill").forEach((p) => p.classList.toggle("active", p === b)); render(); }; grid.addEventListener("click", (e) => { const btn = e.target.closest("[data-save]"); if (!btn) return; const set = new Set(read(KEYS.saved, [])); set.has(btn.dataset.save) ? set.delete(btn.dataset.save) : set.add(btn.dataset.save); write(KEYS.saved, [...set]); injectChrome(); toast("Updated saved trips"); render(); }); render(); </script> </body> </html> ```  ### `destinations.html` ```html <!doctype html> <html lang="en"> <head> <meta charset="UTF-8" /> <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <title>Destinations — Wayfarer</title> <style> :root { --bg:#fff8f2; --surface:#fff; --text:#141c24; --muted:#526273; --coral:#ff5a36; --teal:#008080; --violet:#6d28d9; --border:#eadfd5; --radius:16px; } * { box-sizing:border-box; margin:0; padding:0; } body { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top right,#fff1e6 0\%,var(--bg) 45\%,#eefaf8 100\%); color:var(--text); line-height:1.6; } .container { width:min(1160px,92\%); margin:0 auto; } header { position:sticky; top:0; z-index:30; backdrop-filter:blur(10px); background:rgba(255,255,255,.9); border-bottom:1px solid var(--border); } .nav { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.85rem 0; flex-wrap:wrap; } .brand { font-weight:900; font-size:1.3rem; text-decoration:none; background:linear-gradient(90deg,var(--coral),var(--violet)); -webkit-background-clip:text; color:transparent; } .nav-links { display:flex; gap:.35rem; flex-wrap:wrap; align-items:center; } .nav-links a { text-decoration:none; color:var(--text); padding:.4rem .7rem; border-radius:999px; font-weight:600; font-size:.92rem; } .nav-links a.active, .nav-links a:hover { background:#ffe7df; color:#b92b0e; } .badge { background:var(--coral); color:#fff; font-size:.72rem; padding:.08rem .45rem; border-radius:999px; margin-left:.25rem; } main { padding:1.2rem 0 4rem; } .toolbar { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin:1rem 0 1.2rem; } .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1.3rem; } .card, .panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:0 10px 26px rgba(20,28,36,.05); } .card { overflow:hidden; display:flex; flex-direction:column; } .card img { width:100\%; height:195px; object-fit:cover; } .card-body { padding:1rem 1.1rem; display:flex; flex-direction:column; gap:.45rem; flex:1; } .panel { padding:1.25rem; } .chip { display:inline-block; font-size:.78rem; font-weight:700; padding:.2rem .6rem; border-radius:999px; background:#fff0ea; color:#c23314; } .price { font-size:1.15rem; font-weight:800; color:var(--teal); } .meta { font-size:.86rem; color:var(--muted); } .card-actions { margin-top:auto; display:flex; gap:.45rem; flex-wrap:wrap; padding-top:.5rem; } button, .btn { border:none; border-radius:10px; padding:.58rem .95rem; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; } .btn-primary { background:linear-gradient(90deg,var(--coral),#ff7b54); color:#fff; } .btn-secondary { background:#f1ece6; color:var(--text); } .btn-ghost { background:transparent; border:1px solid var(--border); color:var(--text); } input, select { padding:.6rem .78rem; border:1px solid var(--border); border-radius:10px; font:inherit; background:#fff; } .toast-stack { position:fixed; right:1rem; bottom:1rem; display:flex; flex-direction:column; gap:.5rem; z-index:70; } .toast { background:var(--text); color:#fff; padding:.7rem 1rem; border-radius:12px; } footer { background:#fff; border-top:1px solid var(--border); padding:1.5rem 0; color:var(--muted); } </style> </head> <body data-page="destinations"> <header> <div class="container nav"> <a class="brand" href="index.html">Wayfarer</a> <nav class="nav-links"> <a href="index.html">Home</a> <a class="active" href="destinations.html">Destinations <span class="badge" data-saved-count>0</span></a> <a href="destination.html?id=kyoto">Details</a> <a href="planner.html">Planner</a> <a href="booking.html">Booking</a> <a href="payments.html">Payments</a> <a href="about.html">About</a> </nav> </div> </header>  <main class="container"> <h1>Destinations</h1> <div class="toolbar"> <input id="search-input" type="search" placeholder="Filter by name, country, or tag..." /> <select id="region-select"> <option value="">All Regions</option> <option value="Asia">Asia</option> <option value="Europe">Europe</option> <option value="Americas">Americas</option> <option value="Africa">Africa</option> <option value="Oceania">Oceania</option> </select> <label style="display:flex;align-items:center;gap:.4rem;font-weight:700;"> Max/day: <span id="budget-label">$400</span> <input id="budget-range" type="range" min="50" max="400" value="400" style="width:140px;" /> </label> </div> <div id="destinations-grid" class="grid"></div> </main>  <footer><div class="container">Wayfarer Travel Demo · Multi-page vanilla JS</div></footer>  <script type="module"> const CURRENCIES = { USD: { symbol: "$", rate: 1 }, NPR: { symbol: "NPR ", rate: 134 }, EUR: { symbol: "€", rate: 0.92 }, GBP: { symbol: "£", rate: 0.79 } }; const DESTINATIONS = [ ["kyoto","Kyoto","Japan","Asia",160,4.9,"Culture","Kyoto","Mar–May, Oct–Nov","Top cultural hub"], ["kathmandu","Kathmandu","Nepal","Asia",65,4.7,"Culture","Kathmandu","Oct–Dec, Mar–May","Himalayan gateway"], ["pokhara","Pokhara","Nepal","Asia",70,4.8,"Adventure","Pokhara","Oct–Dec, Mar–May","Lakes & Annapurna views"], ["paris","Paris","France","Europe",215,4.8,"Culture","Paris","Apr–Jun, Sep–Oct","Most visited city in Europe"], ["lisbon","Lisbon","Portugal","Europe",135,4.8,"Food & Coast","Lisbon","Apr–Jun, Sep–Oct","Trams & tiles"], ["amalfi","Amalfi Coast","Italy","Europe",230,4.8,"Relaxation","Amalfi_Coast","May–Sep","Cliffside villages"], ["nyc","New York City","USA","Americas",260,4.8,"City","New_York_City","Apr–Jun, Sep–Nov","Global icon"], ["capetown","Cape Town","South Africa","Africa",130,4.9,"Adventure","Cape_Town","Nov–Feb","Table Mountain"], ["queenstown","Queenstown","New Zealand","Oceania",215,4.9,"Adventure","Queenstown,_New_Zealand","Dec–Feb, Jun–Aug","Adventure capital"] ].map(([id,name,country,region,pricePerDay,rating,tag,wikiTitle,bestSeason,visitorsNote]) => ({ id,name,country,region,pricePerDay,rating,tag,wikiTitle,bestSeason,visitorsNote, googleMapsUrl:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name}, ${country}`)}` }));
+    const KEYS = { saved:"wf_saved", currency:"wf_currency", wikiCache:"wf_wiki_cache_v1" };
+    const read = (k,f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } };
+    const write = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+    const money = (usd) => { const c = CURRENCIES[localStorage.getItem(KEYS.currency) || "USD"] || CURRENCIES.USD; return `${c.symbol}${Math.round(usd * c.rate).toLocaleString()}`; };
+    const wikiMemory = read(KEYS.wikiCache, {});
+    const FALLBACK = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Crect width='800' height='500' fill='%23008080'/%3E%3C/svg%3E";
+
+    const nav = document.querySelector(".nav");
+    const sel = document.createElement("select"); sel.innerHTML = Object.keys(CURRENCIES).map((c)=>`<option value="${c}">${c}</option>`).join("");
+    sel.value = localStorage.getItem(KEYS.currency) || "USD"; sel.onchange = () => { localStorage.setItem(KEYS.currency, sel.value); location.reload(); };
+    nav.appendChild(sel);
+    const updateBadge = () => { document.querySelector("[data-saved-count]").textContent = String(read(KEYS.saved, []).length); };
+    updateBadge();
+
+    const params = new URLSearchParams(location.search);
+    const qInput = document.getElementById("search-input");
+    const regSel = document.getElementById("region-select");
+    const budgetInput = document.getElementById("budget-range");
+    const budgetLabel = document.getElementById("budget-label");
+    const grid = document.getElementById("destinations-grid");
+    qInput.value = params.get("q") || "";
+    regSel.value = params.get("region") || "";
+
+    const render = () => {
+      const saved = new Set(read(KEYS.saved, []));
+      const q = qInput.value.trim().toLowerCase();
+      const reg = regSel.value;
+      const maxBudget = Number(budgetInput.value);
+      budgetLabel.textContent = money(maxBudget);
+      const list = DESTINATIONS.filter((d) => (!reg || d.region === reg) && d.pricePerDay <= maxBudget && (!q || `${d.name}${d.country} ${d.tag}${d.visitorsNote}`.toLowerCase().includes(q)));
+      grid.innerHTML = list.length ? list.map((d) => `<article class="card"><img src="${wikiMemory[d.wikiTitle]?.image \vert{}\vert{} FALLBACK}" alt="${d.name}" loading="lazy" /><div class="card-body"><div style="display:flex;justify-content:space-between;"><span class="chip">${d.tag}</span><span class="meta">★ ${d.rating}</span></div><h3>${d.name},${d.country}</h3><p class="meta">${d.region} · Best: ${d.bestSeason}</p><p>${d.visitorsNote}</p><div class="price">${money(d.pricePerDay)} / day</div><div class="card-actions"><a class="btn btn-secondary" href="destination.html?id=${encodeURIComponent(d.id)}">Details</a><button class="btn-ghost" data-save="${d.id}">${saved.has(d.id) ? "Saved ✓" : "Save"}</button><a class="btn btn-primary" href="booking.html?dest=${encodeURIComponent(d.id)}">Book</a></div></div></article>`).join("") : `<p class="panel">No destinations match.</p>`;
+    };
+    [qInput, regSel, budgetInput].forEach((el) => el.addEventListener("input", render));
+    grid.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-save]"); if (!btn) return;
+      const set = new Set(read(KEYS.saved, []));
+      set.has(btn.dataset.save) ? set.delete(btn.dataset.save) : set.add(btn.dataset.save);
+      write(KEYS.saved, [...set]); updateBadge(); render();
+    });
+    render();
+  </script>
+</body>
+</html>
